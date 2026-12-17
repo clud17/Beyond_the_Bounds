@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "EnemyBase.generated.h"
 
+class UHealthComponent;
+
 UCLASS()
 class BEYOND_THE_BOUNDS_API AEnemyBase : public ACharacter
 {
@@ -28,7 +30,7 @@ public:
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
-	TObjectPtr<class UHealthComponent> HealthComponent;
+	TObjectPtr<UHealthComponent> HealthComponent;
 	
 
 
