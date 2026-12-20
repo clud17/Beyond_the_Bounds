@@ -9,6 +9,8 @@
 
 struct FInputActionValue;
 
+class UCameraComponent;
+
 UCLASS()
 class BEYOND_THE_BOUNDS_API APlayerCharacter : public ACharacter
 {
@@ -21,6 +23,9 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<UCameraComponent> PlayerCamera;
 
 public:	
 	// Called every frame
@@ -66,12 +71,16 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float moveSpeed = 500.0f;
 
+	// 공격 관련 변수
 	UPROPERTY(EditAnywhere, Category = "Attack")
 	float attackRange = 300.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Attack")
 	float attackDamage = 20.0f;
 
+	// 상호작용 관련 변수
+	UPROPERTY(EditAnywhere, Category = "Interact")
+	float interactRange = 300.0f;
 
 public:
 	UPROPERTY(ReplicatedUsing = OnRep_InteractionCount)
@@ -79,9 +88,5 @@ public:
 
 	UFUNCTION()
 	void OnRep_InteractionCount();
-
-	//테스트용 (아이템을 액터로 만들고 난 뒤라면 지워도됨)
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventory|Test")
-	TObjectPtr<UItemDefinition> TestItem;
 	
 };

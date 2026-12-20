@@ -54,7 +54,7 @@ public:
 
 	// Character에서 interact 시 호출되는 아이템 추가 함수
 	// Quantity는 해당 액터에서 관리 
-	void AddItem(UItemDefinition* Item, int32 Quantity);
+	void AddItem(UItemDefinition* Item, int32& Quantity);
 
 	// 아이템 제거 함수
 	UFUNCTION(BlueprintCallable, Category = "Inventory")

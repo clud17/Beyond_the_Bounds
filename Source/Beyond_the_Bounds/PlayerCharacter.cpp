@@ -3,9 +3,11 @@
 
 #include "PlayerCharacter.h"
 #include "Net/UnrealNetwork.h"
+#include "Camera/CAmeraComponent.h"
 #include "HealthComponent.h"
 #include "InventoryComponent.h"
 #include "ClientPlayerController.h"
+#include "PickupBase.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "EnhancedInputComponent.h"
 
@@ -14,6 +16,10 @@ APlayerCharacter::APlayerCharacter()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+
+	PlayerCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	PlayerCamera->bUsePawnControlRotation = true;
+	PlayerCamera->SetupAttachment(RootComponent);
 
 	// health system Component
 	HealthComponent = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComponent"));
@@ -148,11 +154,50 @@ void APlayerCharacter::Server_Interact_Implementation()
 	// 서버에서 상호작용 로직 구현
 	if (HasAuthority())
 	{
-		//UE_LOG(LogTemp, Warning, TEXT("Server Interact action triggered"));
-		InventoryComponent->AddItem(TestItem, 1);
-		// 테스트용 (추후 지워도 됨)
-		InteractCount++;
-		UE_LOG(LogTemp, Warning, TEXT("Interaction count: %d"), InteractCount);
+		UE_LOG(LogTemp, Warning, TEXT("Server Interact action triggered"));
+		//InventoryComponent->AddItem(TestItem, 1);
+
+		// 카메라 기준으로 300.0f 거리만큼 
+		FVector start = PlayerCamera->GetComponentLocation();
+		FVector end = start + (GetControlRotation().Vector() * interactRange);
+
+		FHitResult HitResult;
+		FCollisionQueryParams param;
+		param.AddIgnoredActor(this);
+
+		bool hit = GetWorld()->LineTraceSingleByChannel(HitResult, start, end, ECC_Visibility, param);
+
+		AActor* HitActor = HitResult.GetActor();
+		if (!HitActor) return;
+
+		if (HitActor) 
+		{
+			// 상호작용 액터가 땅에 떨어진 아이템일 때
+			if (auto HitItem = Cast<APickupBase>(HitActor))
+			{
+				auto HitItemType = HitItem->item->ItemType;
+
+				// 아이템 타입별 검사
+				switch (HitItemType)
+				{
+				case EItemType::Weapon:
+				case EItemType::Armor:
+				case EItemType::Consumable:
+				case EItemType::Material:
+				{
+					InventoryComponent->AddItem(HitItem->item, HitItem->quantity);
+
+					if (HitItem->quantity <= 0) 
+					{
+						if (IsValid(HitActor)) HitActor->Destroy();
+					}
+
+					break;
+				}
+				}
+			}
+		}
+
 	}
 }
 

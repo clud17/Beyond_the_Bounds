@@ -62,6 +62,9 @@ void UHealthComponent::TakeDamage(float dmg)
 
 			AActor* Owner = GetOwner();
 			
+			// 추후 아래것들은 변경해야함.
+			// onDeath 델리게이트를 통해 각 클래스에서 사망처리나 그런것들 관리해야함!!
+
 			if (Owner) {
 				// Owner가 AEnemyBase 타입인지 확인하고, 맞다면 사망 처리
 				if (Owner->IsA(AEnemyBase::StaticClass()))
