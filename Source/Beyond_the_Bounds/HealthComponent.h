@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "HealthComponent.generated.h"
 
+DECLARE_MULTICAST_DELEGATE(FDeathDelegate);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class BEYOND_THE_BOUNDS_API UHealthComponent : public UActorComponent
@@ -34,5 +35,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void TakeDamage(float dmg);
-	
+	// 피가 없어진 것을 알리기 위한 델리게이트
+	FDeathDelegate DeathDelegate;
 };

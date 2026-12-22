@@ -58,28 +58,8 @@ void UHealthComponent::TakeDamage(float dmg)
 		currentHealth -= dmg;
 		if (currentHealth <= 0.0f)
 		{
-			currentHealth = 0.0f;
-
-			AActor* Owner = GetOwner();
-			
-			// 추후 아래것들은 변경해야함.
-			// onDeath 델리게이트를 통해 각 클래스에서 사망처리나 그런것들 관리해야함!!
-
-			if (Owner) {
-				// Owner가 AEnemyBase 타입인지 확인하고, 맞다면 사망 처리
-				if (Owner->IsA(AEnemyBase::StaticClass()))
-				{
-					Owner->Destroy(); // 추후 destroy는 델리게이트를 통해 OnDeath 이벤트를 호출하도록 변경 예정
-				}
-				// Owner가 APlayerCharacter 타입인지 확인하고, 맞다면 사망 처리
-				if (Owner->IsA(APlayerCharacter::StaticClass())) 
-				{
-					// 델리게이트를 통해 OnDeath 이벤트를 호출하도록 변경 예정
-					// 사망 처리는 PlayerCharacter 클래스에서 구현
-					// 사망 UI 처리는 PlayerController에서 구현
-				}
-			}
-			
+			// 각 클래스(플레이어, 적군 등)에 있는 구독 함수를 호출해서 알맞는 사망 처리 구현 
+			DeathDelegate.Broadcast();
 		}
 		UE_LOG(LogTemp, Warning, TEXT("Damage taken: %f, Current Health: %f"), dmg, currentHealth);
 	}
