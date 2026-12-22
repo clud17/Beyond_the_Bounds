@@ -6,7 +6,7 @@ UInventoryComponent::UInventoryComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// Replication 활성화
+	// 액터 컴포넌트 Replication 활성화
 	SetIsReplicatedByDefault(true);
 }
 void UInventoryComponent::BeginPlay()
